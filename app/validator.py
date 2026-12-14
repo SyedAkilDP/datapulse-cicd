@@ -16,7 +16,7 @@ def validate_data(records):
 		)
 
 		if is_duplicate:
-			duplicate_records += 1
+			duplicate_records += 2
 
 		if has_null:
 			null_records += 1
