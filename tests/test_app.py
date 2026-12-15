@@ -57,3 +57,23 @@ def test_invalid_record(client):
     )
 
     assert response.status_code == 400
+def test_dashboard(client):
+    response = client.get("/dashboard")
+
+    assert response.status_code == 200
+    assert b"DataPulse" in response.data
+    assert b"Run validation" in response.data
+
+
+def test_dashboard_css(client):
+    response = client.get("/static/style.css")
+
+    assert response.status_code == 200
+    assert response.mimetype == "text/css"
+
+
+def test_dashboard_javascript(client):
+    response = client.get("/static/script.js")
+
+    assert response.status_code == 200
+    assert b"validateDataset" in response.data

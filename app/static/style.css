@@ -1,0 +1,208 @@
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: "Segoe UI", Arial, sans-serif;
+	background: #0b1120;
+	color: #e2e8f0;
+}
+
+header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 24px 5%;
+	background: #111827;
+	border-bottom: 1px solid #253247;
+	gap: 16px;
+}
+
+h1, h2, h3, p {
+	margin: 0;
+}
+
+h1 span {
+	color: #38bdf8;
+}
+
+p {
+	color: #94a3b8;
+	line-height: 1.6;
+}
+
+.health {
+	background: #1e293b;
+	padding: 10px 16px;
+	border-radius: 20px;
+	font-size: 13px;
+}
+
+.health.online {
+	background: #064e3b;
+	color: #6ee7b7;
+}
+
+.health.offline {
+	background: #450a0a;
+	color: #fca5a5;
+}
+
+main {
+	max-width: 1200px;
+	margin: auto;
+	padding: 36px 24px;
+}
+
+.eyebrow {
+	color: #38bdf8;
+	font-size: 12px;
+	letter-spacing: 2px;
+	margin-bottom: 8px;
+}
+
+.intro h2 {
+	font-size: 30px;
+	margin-bottom: 8px;
+}
+
+.metrics {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 16px;
+	margin: 24px 0;
+}
+
+.metric, .panel {
+	background: #111827;
+	border: 1px solid #253247;
+	border-radius: 12px;
+	padding: 24px;
+}
+
+.metric h2 {
+	font-size: 36px;
+	margin-top: 12px;
+}
+
+.valid h2 {
+	color: #34d399;
+}
+
+.duplicate h2 {
+	color: #fbbf24;
+}
+
+.missing h2 {
+	color: #f87171;
+}
+
+.panel {
+	margin-bottom: 20px;
+}
+
+.quality-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+#score {
+	color: #34d399;
+	font-size: 24px;
+}
+
+.progress {
+	height: 12px;
+	background: #253247;
+	border-radius: 10px;
+	margin-top: 18px;
+	overflow: hidden;
+}
+
+#progress-bar {
+	width: 0;
+	height: 100%;
+	background: #34d399;
+	transition: width 0.5s ease;
+}
+
+input[type="file"] {
+	width: 100%;
+	padding: 20px;
+	border: 1px dashed #475569;
+	border-radius: 8px;
+	margin: 20px 0;
+	color: #94a3b8;
+}
+
+textarea {
+	width: 100%;
+	min-height: 220px;
+	resize: vertical;
+	background: #0b1120;
+	color: #e2e8f0;
+	border: 1px solid #334155;
+	border-radius: 8px;
+	padding: 16px;
+	font-family: Consolas, monospace;
+	font-size: 14px;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 16px;
+}
+
+button {
+	border: none;
+	border-radius: 8px;
+	padding: 12px 20px;
+	background: #0284c7;
+	color: white;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+button:hover {
+	filter: brightness(1.15);
+}
+
+button:disabled {
+	opacity: 0.5;
+	cursor: wait;
+}
+
+button.secondary {
+	background: #253247;
+}
+
+#message {
+	margin-top: 16px;
+}
+
+footer {
+	text-align: center;
+	padding: 24px;
+	color: #64748b;
+	font-size: 13px;
+}
+
+@media (max-width: 768px) {
+	.metrics {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	header {
+		flex-wrap: wrap;
+	}
+}
+
+@media (max-width: 400px) {
+	.metrics {
+		grid-template-columns: 1fr;
+	}
+}
