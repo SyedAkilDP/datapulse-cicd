@@ -1,5 +1,5 @@
+from flask import Flask, jsonify, render_template, request
 
-from flask import Flask, jsonify, request, render_template
 from app.validator import validate_data
 
 app = Flask(__name__)
