@@ -63,14 +63,16 @@ jobs:
 
       # Container Security Gate
       - name: Scan Docker image with Trivy
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
+          scan-type: 'image'
           image-ref: 'datapulse:${{ github.sha }}'
           format: 'table'
           exit-code: '1'
           severity: 'HIGH,CRITICAL'
           ignore-unfixed: false
           vuln-type: 'os,library'
+          scanners: 'vuln'
 
       - name: Start DataPulse container
         run: |
