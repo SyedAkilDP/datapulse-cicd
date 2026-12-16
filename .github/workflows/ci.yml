@@ -6,7 +6,6 @@ on:
     branches:
       - main
       - 'feature/**'
-
   pull_request:
     branches:
       - main
@@ -15,8 +14,6 @@ permissions:
   contents: read
 
 jobs:
-
-  # Stage 1: Code Quality and Testing
   quality-check:
     name: Code Quality and Testing
     runs-on: ubuntu-latest
@@ -26,7 +23,7 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v5
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: '3.13'
@@ -38,15 +35,14 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements-dev.txt
+          pip install -r requirements-dev.txt
 
       - name: Run Ruff linting
-        run: python -m ruff check .
+        run: ruff check .
 
       - name: Run automated tests
-        run: python -m pytest -v
+        run: pytest -v
 
-  # Stage 2: Container Build, Security and Verification
   docker-build:
     name: Docker Build and Verification
     runs-on: ubuntu-latest
@@ -61,17 +57,21 @@ jobs:
         run: |
           docker build -t datapulse:${{ github.sha }} .
 
-      # Container Security Gate
+      # Diagnostic step
+      - name: Verify installed setuptools version
+        run: |
+          docker run --rm --entrypoint python datapulse:${{ github.sha }} -m pip show setuptools
+          docker run --rm --entrypoint sh datapulse:${{ github.sha }} -c "find /usr/local -iname '*setuptools*'"
+
       - name: Scan Docker image with Trivy
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          scan-type: 'image'
           image-ref: 'datapulse:${{ github.sha }}'
           format: 'table'
           exit-code: '1'
-          severity: 'HIGH,CRITICAL'
           ignore-unfixed: false
           vuln-type: 'os,library'
+          severity: 'HIGH,CRITICAL'
           scanners: 'vuln'
 
       - name: Start DataPulse container
@@ -83,14 +83,11 @@ jobs:
 
       - name: Verify application health
         run: |
-          for attempt in {1..30}; do
-            if curl --fail --silent --max-time 3 \
-              http://localhost:5000/health; then
-              echo "Application is healthy"
+          for i in {1..30}; do
+            if curl --fail --silent --max-time 3 http://127.0.0.1:5000/health; then
+              echo "DataPulse is healthy"
               exit 0
             fi
-
-            echo "Waiting for application..."
             sleep 2
           done
 
@@ -99,9 +96,8 @@ jobs:
 
       - name: Verify web dashboard
         run: |
-          curl --fail --silent \
-            http://localhost:5000/dashboard \
-            | grep -q "DataPulse"
+          curl --fail --silent http://127.0.0.1:5000/dashboard | grep -q "DataPulse"
+          echo "Dashboard verification successful"
 
       - name: Display container logs
         if: always()
