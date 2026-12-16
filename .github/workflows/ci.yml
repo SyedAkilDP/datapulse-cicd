@@ -1,4 +1,3 @@
-
 name: DataPulse CI Pipeline
 
 on:
@@ -14,6 +13,8 @@ permissions:
   contents: read
 
 jobs:
+
+  # Stage 1: Code Quality and Testing
   quality-check:
     name: Code Quality and Testing
     runs-on: ubuntu-latest
@@ -23,7 +24,7 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v5
 
-      - name: Setup Python
+      - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: '3.13'
@@ -43,19 +44,50 @@ jobs:
       - name: Run automated tests
         run: python -m pytest -v
 
+  # Stage 2: Container Build, Security and Verification
   docker-build:
     name: Docker Build and Verification
     runs-on: ubuntu-latest
     needs: quality-check
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout source code
         uses: actions/checkout@v5
 
       - name: Build Docker image
+        run: docker build --pull -t datapulse:${{ github.sha }} .
+
+      # Verify runtime dependencies
+      - name: Verify runtime dependencies
         run: |
-          docker build -t datapulse:${{ github.sha }} .
+          docker run --rm --entrypoint python datapulse:${{ github.sha }} -c "import flask, gunicorn; from app.main import app; print('Runtime dependencies verified')"
+
+      # Report all HIGH and CRITICAL vulnerabilities
+      - name: Generate full vulnerability report
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'image'
+          image-ref: 'datapulse:${{ github.sha }}'
+          format: 'table'
+          exit-code: '0'
+          ignore-unfixed: false
+          vuln-type: 'os,library'
+          severity: 'HIGH,CRITICAL'
+          scanners: 'vuln'
+
+      # Block vulnerabilities with available security patches
+      - name: Enforce vulnerability security gate
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'image'
+          image-ref: 'datapulse:${{ github.sha }}'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'HIGH,CRITICAL'
+          scanners: 'vuln'
 
       - name: Start DataPulse container
         run: |
@@ -66,13 +98,11 @@ jobs:
 
       - name: Verify application health
         run: |
-          for attempt in {1..30}; do
-            if curl --fail --silent --max-time 3 \
-              http://localhost:5000/health; then
-              echo "Application is healthy"
+          for i in {1..30}; do
+            if curl --fail --silent --max-time 3 http://127.0.0.1:5000/health; then
+              echo "DataPulse is healthy"
               exit 0
             fi
-            echo "Waiting for application..."
             sleep 2
           done
 
@@ -81,9 +111,8 @@ jobs:
 
       - name: Verify web dashboard
         run: |
-          curl --fail --silent \
-            http://localhost:5000/dashboard \
-            | grep -q "DataPulse"
+          curl --fail --silent http://127.0.0.1:5000/dashboard | grep -q "DataPulse"
+          echo "Dashboard verification successful"
 
       - name: Display container logs
         if: always()
