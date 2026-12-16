@@ -14,8 +14,9 @@ RUN apt-get update \
 # Install application dependencies
 COPY requirements.txt .
 
-RUN pip install --no-cache-dir --upgrade pip setuptools \
-    && pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir --upgrade pip setuptools \
+    && python -m pip install --no-cache-dir -r requirements.txt \
+    && python -m pip uninstall -y setuptoolstxt
 
 COPY app/ ./app/
 

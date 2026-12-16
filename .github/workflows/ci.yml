@@ -58,11 +58,11 @@ jobs:
       - name: Build Docker image
         run: docker build --pull -t datapulse:${{ github.sha }} .
 
-      # Verify security dependency version
-      - name: Verify installed setuptools version
+      # Verify runtime dependencies
+      - name: Verify runtime dependencies
         run: |
-          docker run --rm --entrypoint python datapulse:${{ github.sha }} -m pip show setuptools
-          docker run --rm --entrypoint sh datapulse:${{ github.sha }} -c "find /usr/local -iname '*setuptools*'"
+          docker run --rm --entrypoint python datapulse:${{ github.sha }} -m pip list
+          docker run --rm --entrypoint python datapulse:${{ github.sha }} -m pip check
 
       # Report all HIGH and CRITICAL vulnerabilities
       - name: Generate full vulnerability report
