@@ -58,12 +58,10 @@ jobs:
       - name: Build Docker image
         run: docker build --pull -t datapulse:${{ github.sha }} .
 
-      # Verify runtime dependencies
       - name: Verify runtime dependencies
         run: |
           docker run --rm --entrypoint python datapulse:${{ github.sha }} -c "import flask, gunicorn; from app.main import app; print('Runtime dependencies verified')"
 
-      # Report all HIGH and CRITICAL vulnerabilities
       - name: Generate full vulnerability report
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -76,7 +74,6 @@ jobs:
           severity: 'HIGH,CRITICAL'
           scanners: 'vuln'
 
-      # Block vulnerabilities with available security patches
       - name: Enforce vulnerability security gate
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -121,3 +118,55 @@ jobs:
       - name: Cleanup container
         if: always()
         run: docker rm -f datapulse-ci || true
+
+      # Preserve the successfully verified image
+      - name: Save verified Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: docker save datapulse:${{ github.sha }} -o datapulse.tar
+
+      - name: Upload verified Docker image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v6
+        with:
+          name: datapulse-image
+          path: datapulse.tar
+          retention-days: 1
+          if-no-files-found: error
+
+  # Stage 3: Publish verified image to GHCR
+  publish-image:
+    name: Publish Docker Image
+    runs-on: ubuntu-latest
+    needs: docker-build
+    timeout-minutes: 10
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Download verified Docker image
+        uses: actions/download-artifact@v6
+        with:
+          name: datapulse-image
+
+      - name: Load Docker image
+        run: docker load -i datapulse.tar
+
+      - name: Authenticate with GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            -u "${{ github.actor }}" --password-stdin
+
+      - name: Tag and publish Docker image
+        run: |
+          IMAGE=ghcr.io/syedakildp/datapulse-cicd
+
+          docker tag datapulse:${{ github.sha }} "$IMAGE:latest"
+          docker tag datapulse:${{ github.sha }} "$IMAGE:${{ github.sha }}"
+
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}"
