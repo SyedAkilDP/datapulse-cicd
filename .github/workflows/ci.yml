@@ -61,8 +61,7 @@ jobs:
       # Verify runtime dependencies
       - name: Verify runtime dependencies
         run: |
-          docker run --rm --entrypoint python datapulse:${{ github.sha }} -m pip list
-          docker run --rm --entrypoint python datapulse:${{ github.sha }} -m pip check
+          docker run --rm --entrypoint python datapulse:${{ github.sha }} -c "import flask, gunicorn; from app.main import app; print('Runtime dependencies verified')"
 
       # Report all HIGH and CRITICAL vulnerabilities
       - name: Generate full vulnerability report

@@ -16,7 +16,9 @@ COPY requirements.txt .
 
 RUN python -m pip install --no-cache-dir --upgrade pip setuptools \
     && python -m pip install --no-cache-dir -r requirements.txt \
-    && python -m pip uninstall -y setuptools
+    && python -m pip uninstall -y setuptools \
+    && python -m pip check \
+    && python -m pip uninstall -y pip
 
 COPY app/ ./app/
 
